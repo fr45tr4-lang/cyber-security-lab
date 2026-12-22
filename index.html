@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="مختبر تعليمي آمن لشرح أساسيات الويب وثغرات شائعة باستخدام بيانات وهمية فقط.">
+  <title>مختبر الأمن السيبراني التعليمي | Cyber Security Lab</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">تخطي إلى التحديات</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="العودة إلى بداية المختبر">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm0 4.2 5 1.9v3.1c0 3.6-2.2 6.9-5 8.2-2.8-1.3-5-4.6-5-8.2V8.1l5-1.9Z"/></svg>
+        </span>
+        <span>
+          <strong>Cyber Security Lab</strong>
+          <small>مختبر تعليمي ببيانات وهمية</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="التنقل بين التحديات">
+        <a href="#ep1">1 Login</a>
+        <a href="#ep2">2 Click</a>
+        <a href="#ep3">3 Response</a>
+        <a href="#ep4">4 POST</a>
+        <a href="#ep5">5 IDOR</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="score" aria-label="تقدم التحديات">
+          <span>التقدم</span>
+          <strong><span id="scoreValue">0</span>/5</strong>
+        </div>
+        <button class="button button-ghost" id="resetProgress" type="button">تصفير التقدم</button>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true"><span id="progressBar"></span></div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow">University live demo • Episodes 1–5</p>
+        <h1 id="heroTitle">افهم الويب أولًا… ثم اكتشف أين تنكسر الحماية</h1>
+        <p class="hero-lead">
+          خمس تجارب قصيرة تبدأ من الأساسيات البسيطة: شاشة الدخول، رحلة الضغطة،
+          ظرف الرد، بيانات POST، ثم التلاعب بالرابط وIDOR.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#ep1">ابدأ التحدي الأول</a>
+          <a class="button button-secondary" href="#how-it-works">كيف يعمل المختبر؟</a>
+        </div>
+        <div class="safety-note" role="note">
+          <strong>تنبيه أمان:</strong>
+          كل الحسابات والأسعار والأرقام هنا وهمية. لا تكتب كلمة مرور حقيقية،
+          ولا تجرب هذه الأفكار على موقع لا تملكه أو لا تملك إذنًا صريحًا لاختباره.
+        </div>
+      </div>
+
+      <div class="journey-card" id="how-it-works" aria-labelledby="journeyTitle">
+        <h2 id="journeyTitle">خريطة الرحلة</h2>
+        <ol class="journey-list">
+          <li><a href="#ep1"><span>01</span><strong>Login + Inspect</strong><small>ما الذي يراه المتصفح؟</small></a></li>
+          <li><a href="#ep2"><span>02</span><strong>Journey of a Click</strong><small>Request → Server → Response</small></a></li>
+          <li><a href="#ep3"><span>03</span><strong>Response Leak</strong><small>بيانات وصلت ولم تظهر</small></a></li>
+          <li><a href="#ep4"><span>04</span><strong>POST Payload</strong><small>لا تثق بسعر العميل</small></a></li>
+          <li><a href="#ep5"><span>05</span><strong>URL + IDOR</strong><small>الصلاحية قبل عرض البيانات</small></a></li>
+        </ol>
+        <p class="simulation-note">
+          GitHub Pages يستضيف ملفات ثابتة؛ لذلك قرارات “السيرفر” هنا محاكاة داخل JavaScript.
+          في نظام حقيقي يجب تنفيذ الفحوصات على Backend لا يستطيع المستخدم تعديله.
+        </p>
+      </div>
+    </section>
+
+    <section class="foundation" aria-labelledby="foundationTitle">
+      <div>
+        <p class="eyebrow">الأساس قبل الثغرة</p>
+        <h2 id="foundationTitle">ثلاث كلمات تحمل العرض كله</h2>
+      </div>
+      <div class="foundation-grid">
+        <article>
+          <span class="term">Browser</span>
+          <h3>المتصفح يعرض ويرسل</h3>
+          <p>يقرأ HTML وCSS وJavaScript، ويحوّل ضغطاتك إلى طلبات. أي شيء وصله يمكن للمستخدم فحصه.</p>
+        </article>
+        <article>
+          <span class="term">Server</span>
+          <h3>السيرفر يقرر ويتحقق</h3>
+          <p>يستقبل الطلب، يتحقق من الهوية والصلاحية والقيم، ثم يقرأ قاعدة البيانات أو يعدّلها.</p>
+        </article>
+        <article>
+          <span class="term">Database</span>
+          <h3>قاعدة البيانات تحفظ</h3>
+          <p>تحفظ الحسابات والطلبات والسجلات. لا ينبغي أن تصل منها إلا البيانات اللازمة للمستخدم المصرّح له.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Episode 1 -->
+    <article class="challenge" id="ep1" data-challenge="ep1" aria-labelledby="ep1Title">
+      <div class="challenge-head">
+        <div>
+          <p class="episode-label">الحلقة 1 • الأساسيات</p>
+          <h2 id="ep1Title">السر خلف شاشة تسجيل الدخول</h2>
+          <p>النقاط تخفي كلمة المرور عن العين، لكنها لا تجعل القيمة الموجودة في جهازك سرية عنك.</p>
+        </div>
+        <div class="challenge-tools">
+          <span class="status-badge" data-status>غير مكتمل</span>
+          <div class="mode-toggle" role="group" aria-label="وضع تحدي الحلقة الأولى">
+            <button type="button" data-mode="vulnerable" aria-pressed="true">Vulnerable</button>
+            <button type="button" data-mode="secure" aria-pressed="false">Secure</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="challenge-grid">
+        <section class="panel demo-panel" aria-labelledby="ep1DemoTitle">
+          <h3 id="ep1DemoTitle">جرّب بنفسك</h3>
+          <form id="fakeLoginForm" class="fake-form" autocomplete="off">
+            <label for="fakeUsername">اسم مستخدم وهمي</label>
+            <input id="fakeUsername" name="username" value="endo_lab" readonly>
+            <label for="labPassword">كلمة مرور وهمية مملوءة مسبقًا</label>
+            <input id="labPassword" name="password" type="password" value="FakePass-123!" autocomplete="off">
+            <button class="button button-primary" type="submit">تسجيل دخول تجريبي</button>
+          </form>
+
+          <details class="hint">
+            <summary>تلميح Inspect</summary>
+            <ol>
+              <li>اضغط بزر الفأرة الأيمن على خانة كلمة المرور واختر <bdi>Inspect</bdi>.</li>
+              <li>ابحث عن <code dir="ltr">type="password"</code>.</li>
+              <li>غيّرها إلى <code dir="ltr">type="text"</code> ثم اضغط Enter.</li>
+            </ol>
+            <p>على الهاتف أو إذا تعذر فتح DevTools، استخدم زر المحاكاة التالي؛ لكن جرّب Inspect الحقيقي أثناء العرض إن أمكن.</p>
+            <button class="button button-secondary" id="simulateInspect" type="button">محاكاة تغيير type إلى text</button>
+          </details>
+
+          <div class="result" id="ep1Result" aria-live="polite">
+            لم تُكشف كلمة المرور الوهمية بعد. راقب ماذا يحدث عند تغيير نوع الخانة محليًا.
+          </div>
+        </section>
+
+        <section class="panel explain-panel">
+          <h3>ماذا حدث؟</h3>
+          <div data-mode-copy="vulnerable">
+            <p><strong>النسخة الضعيفة في الدرس:</strong> كلمة المرور موجودة كنص داخل صفحة المتصفح، والنقاط مجرد طريقة عرض. تغيير <code dir="ltr">type</code> يكشف النسخة المحلية.</p>
+            <p>هذا لا يعني أنك اخترقت السيرفر؛ أنت عدّلت نسختك من الصفحة على جهازك.</p>
+          </div>
+          <div data-mode-copy="secure" hidden>
+            <p><strong>التصميم الآمن:</strong> السيرفر لا يحفظ كلمة المرور كنص واضح، بل يحفظ Hash بطيئًا مع Salt باستخدام Argon2id أو bcrypt. عند الدخول يقارن نتيجة التحقق دون إعادة كلمة المرور للمتصفح.</p>
+            <p>ملحوظة دقيقة: إذا كتبت كلمة مرورك بنفسك في خانة، يستطيع Inspect على جهازك إظهار ما كتبته؛ الحماية هنا تمنع تسربها من قاعدة البيانات أو رجوعها من السيرفر.</p>
+          </div>
+
+          <div class="mini-db" aria-label="مقارنة تخزين كلمة المرور">
+            <div>
+              <span>تخزين خاطئ</span>
+              <code dir="ltr">password = "FakePass-123!"</code>
+            </div>
+            <div>
+              <span>تخزين آمن</span>
+              <code dir="ltr">password_hash = "$argon2id$..."</code>
+            </div>
+          </div>
+
+          <h4>فكرة الإصلاح</h4>
+          <pre dir="ltr"><code>// Server only
+const hash = await argon2.hash(password);
+await db.users.update({ passwordHash: hash });
+
+// Never send password or hash to the browser.</code></pre>
+          <p class="takeaway">القاعدة: كل ما يصل إلى المتصفح قابل للفحص؛ الأسرار الحقيقية لا تُرسل إليه أصلًا.</p>
+        </section>
+      </div>
+    </article>
+
+    <!-- Episode 2 -->
+    <article class="challenge" id="ep2" data-challenge="ep2" aria-labelledby="ep2Title">
+      <div class="challenge-head">
+        <div>
+          <p class="episode-label">الحلقة 2 • الأساسيات</p>
+          <h2 id="ep2Title">رحلة ضغطة واحدة</h2>
+          <p>الرابط ليس سحرًا؛ إنه عنوان وتعليمات تتحول إلى ظرف طلب، ثم يعود ظرف رد يعرضه المتصفح.</p>
+        </div>
+        <div class="challenge-tools">
+          <span class="status-badge" data-status>غير مكتمل</span>
+          <div class="mode-toggle" role="group" aria-label="وضع تحدي الحلقة الثانية">
+            <button type="button" data-mode="vulnerable" aria-pressed="true">Observe</button>
+            <button type="button" data-mode="secure" aria-pressed="false">Secure view</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="challenge-grid">
+        <section class="panel demo-panel" aria-labelledby="ep2DemoTitle">
+          <h3 id="ep2DemoTitle">اختر رابطًا وراقب الظرف</h3>
+          <div class="request-buttons" role="group" aria-label="طلبات GET تجريبية">
+            <button type="button" data-request-path="/" data-request-label="الصفحة الرئيسية">GET /</button>
+            <button type="button" data-request-path="/menu" data-request-label="قائمة الطعام">GET /menu</button>
+            <button type="button" data-request-path="/profile?id=1001" data-request-label="ملف المستخدم الوهمي">GET /profile?id=1001</button>
+          </div>
+
+          <div class="url-anatomy" dir="ltr" aria-label="تشريح الرابط">
+            <span class="url-part protocol">https://</span><span class="url-part domain">lab.example</span><span class="url-part path" id="urlPath">/profile</span><span class="url-part query" id="urlQuery">?id=1001</span>
+          </div>
+          <ul class="anatomy-legend">
+            <li><span class="dot protocol-dot"></span>Protocol: طريقة الاتصال المشفرة</li>
+            <li><span class="dot domain-dot"></span>Domain: اسم يحوّله DNS إلى عنوان IP</li>
+            <li><span class="dot path-dot"></span>Path: الصفحة أو المورد المطلوب</li>
+            <li><span class="dot query-dot"></span>Query: قيم إضافية داخل الرابط</li>
+          </ul>
+
+          <ol class="flow-steps" id="flowSteps" aria-label="خطوات رحلة الطلب">
+            <li data-step="dns"><strong>DNS</strong><small>Domain → IP</small></li>
+            <li data-step="request"><strong>Request</strong><small>المتصفح يرسل</small></li>
+            <li data-step="server"><strong>Server</strong><small>يتحقق ويقرر</small></li>
+            <li data-step="database"><strong>Database</strong><small>يقرأ عند الحاجة</small></li>
+            <li data-step="response"><strong>Response</strong><small>حالة وبيانات</small></li>
+            <li data-step="render"><strong>Render</strong><small>المتصفح يعرض</small></li>
+          </ol>
+
+          <div class="result" id="ep2Result" aria-live="polite">اختر طلبًا لبدء الرحلة.</div>
+        </section>
+
+        <section class="panel explain-panel">
+          <h3>ظرف الطلب والرد</h3>
+          <pre class="envelope" id="requestEnvelope" dir="ltr"><code>GET /profile?id=1001 HTTP/1.1
+Host: lab.example
+Accept: text/html
+Cookie: session=FAKE_SESSION
+
+(no body for this GET)</code></pre>
+          <pre class="envelope response-envelope" id="responseEnvelope" dir="ltr"><code>HTTP/1.1 200 OK
+Content-Type: text/html
+
+&lt;h1&gt;Fake profile&lt;/h1&gt;</code></pre>
+
+          <div data-mode-copy="vulnerable">
+            <p><strong>ملاحظة مهمة:</strong> فتح DevTools ثم Network لا يخترق الموقع؛ أنت ترى الطلبات التي أرسلها متصفحك والردود التي وصلته.</p>
+          </div>
+          <div data-mode-copy="secure" hidden>
+            <p><strong>العرض الآمن:</strong> HTTPS يشفر الطريق بين المتصفح والسيرفر، لكنه لا يخفي الطلب عن صاحب المتصفح نفسه. لذلك تبقى فحوصات الصلاحية على السيرفر ضرورية.</p>
+          </div>
+
+          <details class="hint">
+            <summary>قارن مع DevTools الحقيقي</summary>
+            <p>افتح <bdi>DevTools → Network</bdi>، أعد تحميل هذه الصفحة، ثم اضغط ملف <code dir="ltr">index.html</code> أو <code dir="ltr">style.css</code> لرؤية Method وStatus وHeaders الحقيقية لملفات المختبر.</p>
+          </details>
+          <button class="button button-secondary" id="confirmNetwork" type="button">فهمت: Network يعرض طلبات متصفحي</button>
+          <p class="takeaway">القاعدة: قبل سؤال “كيف أخترق؟” اسأل: ما الطلب؟ من أرسله؟ ماذا رد السيرفر؟</p>
+        </section>
+      </div>
+    </article>
+
+    <!-- Episode 3 -->
+    <article class="challenge" id="ep3" data-challenge="ep3" aria-labelledby="ep3Title">
+      <div class="challenge-head">
+        <div>
+          <p class="episode-label">الحلقة 3 • الأساسيات</p>
+          <h2 id="ep3Title">افتح ظرف الرد واكشف التسريب</h2>
+          <p>قد تعرض الواجهة الاسم فقط، بينما يحتوي JSON الواصل إلى المتصفح على بيانات أكثر بكثير.</p>
+        </div>
+        <div class="challenge-tools">
+          <span class="status-badge" data-status>غير مكتمل</span>
+          <div class="mode-toggle" role="group" aria-label="وضع تحدي الحلقة الثالثة">
+            <button type="button" data-mode="vulnerable" aria-pressed="true">Vulnerable</button>
+            <button type="button" data-mode="secure" aria-pressed="false">Secure</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="challenge-grid">
+        <section class="panel demo-panel" aria-labelledby="ep3DemoTitle">
+          <h3 id="ep3DemoTitle">ما تراه الواجهة</h3>
+          <div class="profile-card">
+            <span class="avatar" aria-hidden="true">E</span>
+            <div>
+              <strong>Endo Lab</strong>
+              <small>طالب — حساب تجريبي</small>
+            </div>
+          </div>
+
+          <h4>ما وصل فعليًا في Response</h4>
+          <pre class="json-box" id="profileJson" dir="ltr" aria-label="رد JSON تجريبي"></pre>
+
+          <div id="leakGame">
+            <p><strong>التحدي:</strong> اضغط أسماء الحقول الزائدة التي لا تحتاجها بطاقة الملف الشخصي.</p>
+            <div class="field-buttons" id="leakFieldButtons" aria-label="حقول JSON للفحص"></div>
+            <p class="small-note" id="leakProgress">وجدت 0 من 6 حقول مسربة.</p>
+          </div>
+          <div class="result" id="ep3Result" aria-live="polite">ابدأ بفحص JSON؛ الإخفاء في الواجهة ليس حماية.</div>
+        </section>
+
+        <section class="panel explain-panel">
+          <h3>الحالة أيضًا رسالة</h3>
+          <p>جرّب Status Codes، ولاحظ الفرق بين معلومة مفيدة للمطور وتسريب تفاصيل داخلية للمستخدم.</p>
+          <div class="status-buttons" role="group" aria-label="تجربة أكواد حالة HTTP">
+            <button type="button" data-status-code="200">200</button>
+            <button type="button" data-status-code="403">403</button>
+            <button type="button" data-status-code="404">404</button>
+            <button type="button" data-status-code="500">500</button>
+          </div>
+          <pre class="envelope" id="statusEnvelope" dir="ltr"><code>HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"displayName":"Endo Lab"}</code></pre>
+
+          <div data-mode-copy="vulnerable">
+            <p><strong>الخلل:</strong> السيرفر أرسل سجل المستخدم كاملًا وترك الواجهة تخفي ما لا تعرضه. من يفتح Network أو Response يستطيع قراءة الباقي.</p>
+          </div>
+          <div data-mode-copy="secure" hidden>
+            <p><strong>الإصلاح:</strong> السيرفر يختار الحقول المسموحة فقط قبل الإرسال، ويرجع أخطاء عامة للمستخدم مع تسجيل التفاصيل داخليًا للمطورين.</p>
+          </div>
+
+          <h4>فكرة الإصلاح</h4>
+          <pre dir="ltr"><code>// Return an allow-list, not the database row.
+return res.json({
+  id: user.id,
+  displayName: user.displayName,
+  avatarInitials: user.avatarInitials
+});</code></pre>
+          <p class="takeaway">القاعدة: لا ترسل سرًا ثم تخفيه بـCSS؛ امنع خروجه من السيرفر.</p>
+        </section>
+      </div>
+    </article>
+
+    <!-- Episode 4 -->
+    <article class="challenge" id="ep4" data-challenge="ep4" aria-labelledby="ep4Title">
+      <div class="challenge-head">
+        <div>
+          <p class="episode-label">الحلقة 4 • POST Payload</p>
+          <h2 id="ep4Title">برجر أكتوبر: من يحدد السعر؟</h2>
+          <p>الحقل المخفي مخفي عن العين فقط. إذا وثق السيرفر بسعر أرسله العميل، يستطيع العميل تغييره.</p>
+        </div>
+        <div class="challenge-tools">
+          <span class="status-badge" data-status>غير مكتمل</span>
+          <div class="mode-toggle" role="group" aria-label="وضع تحدي الحلقة الرابعة">
+            <button type="button" data-mode="vulnerable" aria-pressed="true">Vulnerable</button>
+            <button type="button" data-mode="secure" aria-pressed="false">Secure</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="challenge-grid">
+        <section class="panel demo-panel" aria-labelledby="ep4DemoTitle">
+          <h3 id="ep4DemoTitle">طلب وهمي</h3>
+          <form id="burgerForm" class="fake-form">
+            <div class="product-row">
+              <span class="burger-art" aria-hidden="true"><span></span></span>
+              <div>
+                <strong>October Burger</strong>
+                <small>السعر الرسمي في قاعدة البيانات الوهمية: 120 جنيهًا</small>
+              </div>
+            </div>
+
+            <input type="hidden" id="hiddenPrice" name="price" value="120">
+            <label for="burgerQuantity">الكمية</label>
+            <input id="burgerQuantity" name="quantity" type="number" min="1" max="10" step="1" value="2" inputmode="numeric">
+
+            <fieldset class="payload-editor">
+              <legend>محرر Payload للتجربة</legend>
+              <label for="payloadPrice">price المرسل من العميل</label>
+              <input id="payloadPrice" type="number" min="0" step="1" value="120" inputmode="numeric">
+              <p class="small-note">غيّر السعر إلى 1 مثلًا، ثم أرسل الطلب في الوضعين وقارن.</p>
+            </fieldset>
+
+            <button class="button button-primary" type="submit">إرسال POST تجريبي</button>
+          </form>
+
+          <h4>POST body</h4>
+          <pre class="envelope" id="postBody" dir="ltr"><code>item=october-burger&amp;quantity=2&amp;price=120</code></pre>
+          <div class="result" id="ep4Result" aria-live="polite">لم يُرسل الطلب بعد.</div>
+        </section>
+
+        <section class="panel explain-panel">
+          <h3>أين يقع الخلل؟</h3>
+          <div data-mode-copy="vulnerable">
+            <p><strong>سيرفر ضعيف:</strong> يقرأ <code dir="ltr">price</code> من Payload ويضربه في الكمية. تعديل الحقل المخفي أو الطلب يغيّر الإجمالي.</p>
+          </div>
+          <div data-mode-copy="secure" hidden>
+            <p><strong>سيرفر آمن:</strong> يتجاهل سعر العميل، يبحث عن المنتج في قاعدة البيانات، يتحقق أن الكمية بين 1 و10، ثم يعيد حساب الإجمالي بنفسه.</p>
+          </div>
+
+          <div class="receipt" aria-label="إيصال تجريبي">
+            <span>الإجمالي الذي قبله “السيرفر”</span>
+            <strong id="receiptTotal">—</strong>
+            <small id="receiptNote">بانتظار إرسال الطلب</small>
+          </div>
+
+          <h4>فكرة الإصلاح</h4>
+          <pre dir="ltr"><code>const product = await db.products.findById(itemId);
+const quantity = validateQuantity(req.body.quantity);
+
+// Ignore req.body.price completely.
+const total = product.price * quantity;</code></pre>
+          <p class="takeaway">القاعدة: العميل يطلب “ماذا وكم”، والسيرفر يقرر “بكم وهل يسمح؟”.</p>
+        </section>
+      </div>
+    </article>
+
+    <!-- Episode 5 -->
+    <article class="challenge" id="ep5" data-challenge="ep5" aria-labelledby="ep5Title">
+      <div class="challenge-head">
+        <div>
+          <p class="episode-label">الحلقة 5 • URL Tampering + IDOR</p>
+          <h2 id="ep5Title">تغيير رقم في الرابط لا يجب أن يغيّر الصلاحية</h2>
+          <p>المعرف يخبر السيرفر بما تطلبه؛ ولا يثبت وحده أنك تملكه أو تستحقه.</p>
+        </div>
+        <div class="challenge-tools">
+          <span class="status-badge" data-status>غير مكتمل</span>
+          <div class="mode-toggle" role="group" aria-label="وضع تحدي الحلقة الخامسة">
+            <button type="button" data-mode="vulnerable" aria-pressed="true">Vulnerable</button>
+            <button type="button" data-mode="secure" aria-pressed="false">Secure</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="challenge-grid challenge-grid-wide">
+        <section class="panel demo-panel" aria-labelledby="trialTitle">
+          <h3 id="trialTitle">أ) تجربة Trial في الرابط</h3>
+          <p>الحساب الوهمي يستحق <strong>Trial لمدة 7 أيام</strong> فقط. عدّل القيم في شريط العنوان التجريبي.</p>
+          <form id="trialForm" class="fake-form">
+            <label for="trialAddress">شريط عنوان تجريبي</label>
+            <div class="address-bar" dir="ltr">
+              <span>lab.example/activate?</span>
+              <input id="trialAddress" value="plan=trial&amp;days=7" aria-label="قيم Query لتفعيل التجربة" spellcheck="false">
+            </div>
+            <div class="inline-actions">
+              <button class="button button-secondary" id="tamperTrial" type="button">املأ plan=vip&amp;days=365</button>
+              <button class="button button-primary" type="submit">فتح الرابط</button>
+            </div>
+          </form>
+          <div class="result" id="trialResult" aria-live="polite">الخطة الحالية: Trial — 7 أيام.</div>
+
+          <hr class="divider">
+
+          <h3>ب) سجل حساب وIDOR</h3>
+          <p>جلستك الوهمية مالكة للحساب <code dir="ltr">id=1001</code>. جرّب <code dir="ltr">1002</code> أو <code dir="ltr">1003</code>.</p>
+          <form id="accountForm" class="fake-form">
+            <label for="accountId">معرف الحساب المطلوب</label>
+            <div class="inline-form">
+              <input id="accountId" type="number" value="1001" min="1001" max="1003" step="1" inputmode="numeric">
+              <button class="button button-primary" type="submit">GET account</button>
+            </div>
+          </form>
+          <pre class="json-box" id="accountJson" dir="ltr" aria-label="بيانات حساب وهمية"></pre>
+          <div class="result" id="accountResult" aria-live="polite">لم يُطلب سجل بعد.</div>
+        </section>
+
+        <section class="panel explain-panel">
+          <h3>ج) السر لا يسافر في GET</h3>
+          <p>رقم PIN التالي وهمي بالكامل: <code dir="ltr">9941</code>. قارن أين يظهر عند الإرسال.</p>
+          <div class="inline-actions">
+            <button class="button button-secondary" id="pinGet" type="button">إرسال PIN بـGET</button>
+            <button class="button button-secondary" id="pinPost" type="button">إرسال PIN بـPOST</button>
+          </div>
+          <div class="log-grid">
+            <div>
+              <h4>Browser history</h4>
+              <pre dir="ltr" id="historyLog">—</pre>
+            </div>
+            <div>
+              <h4>Server access log</h4>
+              <pre dir="ltr" id="accessLog">—</pre>
+            </div>
+          </div>
+          <div class="result" id="pinResult" aria-live="polite">اختر طريقة الإرسال للمقارنة.</div>
+
+          <div data-mode-copy="vulnerable">
+            <p><strong>الخلل:</strong> السيرفر يثق بقيم Query أو يعرض أي ID يصله، فيتحول تعديل الرابط إلى ترقية خطة أو قراءة حساب شخص آخر.</p>
+          </div>
+          <div data-mode-copy="secure" hidden>
+            <p><strong>الإصلاح:</strong> السيرفر يقرأ الاستحقاق والمالك من الجلسة وقاعدة البيانات. إذا لم يطابقا الطلب، يرجع <code dir="ltr">403 Forbidden</code> ولا يرسل البيانات.</p>
+          </div>
+
+          <h4>فكرة الإصلاح</h4>
+          <pre dir="ltr"><code>const account = await db.accounts.findById(id);
+if (!account || account.ownerId !== session.userId) {
+  return res.status(403).json({ error: "Forbidden" });
+}
+return res.json(publicAccountView(account));</code></pre>
+
+          <aside class="case-note">
+            <h4>لماذا يهم؟ مثال Citigroup/Citibank</h4>
+            <p>
+              في حادثة عام 2011، ارتبط الوصول إلى نحو 360 ألف حساب بتغيير أرقام حسابات ظاهرة في روابط
+              خدمة العملاء دون تحقق كافٍ من أن كل حساب يخص المستخدم المسجل. الدرس ليس “الرقم كان سهلًا”،
+              بل غياب فحص الملكية على السيرفر لكل طلب.
+            </p>
+          </aside>
+          <p class="takeaway">القاعدة: Authentication تسأل “من أنت؟”، وAuthorization تسأل “هل يحق لك هذا السجل تحديدًا؟”.</p>
+        </section>
+      </div>
+    </article>
+
+    <section class="finale" aria-labelledby="finaleTitle">
+      <p class="eyebrow">الخلاصة للعرض</p>
+      <h2 id="finaleTitle">لا تثق بما أرسله المتصفح… تحقق على السيرفر</h2>
+      <div class="finale-grid">
+        <p><strong>افحص</strong><span>Inspect وNetwork يريانك نسختك والطلبات والردود.</span></p>
+        <p><strong>قلّل</strong><span>أرسل أقل بيانات لازمة، ولا تخفِ الأسرار في الواجهة.</span></p>
+        <p><strong>احسب</strong><span>الأسعار والإجماليات والخطط من قاعدة البيانات.</span></p>
+        <p><strong>صرّح</strong><span>تحقق من مالك كل سجل في كل طلب، لا عند تسجيل الدخول فقط.</span></p>
+      </div>
+      <a class="button button-primary" href="#top">العودة إلى بداية المختبر</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>مختبر تعليمي مستقل لعرض جامعي — بيانات وهمية فقط، ولا يتصل بأي خدمة خارجية.</p>
+    <p dir="ltr">Browser → Request → Server → Database → Response → Render</p>
+  </footer>
+</body>
+</html>
