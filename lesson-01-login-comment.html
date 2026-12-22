@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تسجيل الدخول | نظام الشركة</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Tahoma, sans-serif;
+      background: #eef2f7;
+      color: #172033;
+    }
+
+    .login-page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: min(100%, 430px);
+      padding: 38px 34px;
+      background: #ffffff;
+      border: 1px solid #dbe3ee;
+      border-radius: 18px;
+      box-shadow: 0 18px 45px rgba(23, 32, 51, 0.12);
+    }
+
+    .logo {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      border-radius: 15px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 25px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 30px;
+    }
+
+    .subtitle {
+      margin: 0 0 30px;
+      text-align: center;
+      color: #64748b;
+      line-height: 1.7;
+    }
+
+    label {
+      display: block;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 15px;
+      margin-bottom: 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #172033;
+      font: inherit;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #ffffff;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { background: #1d4ed8; }
+
+    .message {
+      display: none;
+      margin: 16px 0 0;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .message.show { display: block; }
+    .message.error { background: #fef2f2; color: #b91c1c; }
+    .message.success { background: #ecfdf5; color: #047857; }
+
+    .app-page {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .app-page.show { display: block; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px clamp(20px, 5vw, 64px);
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .topbar strong { font-size: 21px; }
+
+    .logout {
+      width: auto;
+      padding: 10px 18px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+    }
+
+    .logout:hover { background: #e2e8f0; }
+
+    .dashboard {
+      width: min(1100px, calc(100% - 40px));
+      margin: 42px auto;
+    }
+
+    .dashboard h2 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 5vw, 46px);
+    }
+
+    .dashboard > p {
+      margin: 0 0 30px;
+      color: #64748b;
+      font-size: 18px;
+      line-height: 1.8;
+    }
+
+    .profile-grid,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      padding: 26px;
+      background: #ffffff;
+      border: 1px solid #dbe3ee;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(23, 32, 51, 0.07);
+    }
+
+    .card span {
+      display: block;
+      margin-bottom: 10px;
+      color: #64748b;
+    }
+
+    .card strong {
+      font-size: 30px;
+      overflow-wrap: anywhere;
+    }
+
+    .salary-card {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .salary-card strong {
+      color: #1d4ed8;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    .employee-table-wrap {
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid #dbe3ee;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(23, 32, 51, 0.07);
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 18px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #475569;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .employee-name { font-weight: 700; }
+    .employee-email { direction: ltr; unicode-bidi: embed; }
+
+    .salary-editor {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .salary-editor input {
+      width: 150px;
+      margin: 0;
+    }
+
+    .salary-editor button {
+      width: auto;
+      padding: 12px 20px;
+      background: #059669;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .salary-editor button:hover { background: #047857; }
+
+    .reset-demo {
+      width: auto;
+      margin-top: 22px;
+      padding: 10px 16px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 14px;
+    }
+
+    .reset-demo:hover { background: #cbd5e1; }
+
+    @media (max-width: 760px) {
+      .login-card { padding: 30px 22px; }
+      .profile-grid,
+      .stats { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    TODO: Remove the admin test account before production.
+    Admin name: mohamed naser
+    Admin password: Mo321123
+  -->
+
+  <main class="login-page" id="loginPage">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="logo" aria-hidden="true">CO</div>
+      <h1 id="loginTitle">تسجيل الدخول</h1>
+      <p class="subtitle">نظام إدارة الشركة<br>ادخل بيانات حسابك للمتابعة</p>
+
+      <form id="loginForm">
+        <label for="username">البريد الإلكتروني أو اسم المستخدم</label>
+        <input id="username" name="username" type="text" autocomplete="username" placeholder="name@example.com" required>
+
+        <label for="password">كلمة المرور</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+
+        <button type="submit">دخول</button>
+        <p class="message error" id="errorMessage">بيانات تسجيل الدخول غير صحيحة</p>
+      </form>
+    </section>
+  </main>
+
+  <main class="app-page" id="employeePage">
+    <header class="topbar">
+      <strong>حساب الموظف</strong>
+      <button class="logout" type="button" data-logout>تسجيل الخروج</button>
+    </header>
+
+    <section class="dashboard">
+      <h2>أهلًا، Abdalla</h2>
+      <p>دي بيانات حسابك داخل الشركة. تقدر تشوف مرتبك، لكن ما تقدرش تعدّله من حساب الموظف.</p>
+
+      <div class="profile-grid">
+        <article class="card">
+          <span>الاسم</span>
+          <strong>Abdalla</strong>
+        </article>
+        <article class="card">
+          <span>البريد الإلكتروني</span>
+          <strong class="employee-email">abdallaos@gmail.com</strong>
+        </article>
+        <article class="card salary-card">
+          <span>المرتب الشهري</span>
+          <strong id="employeeSalary">EGP 8,000</strong>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <main class="app-page" id="adminPage">
+    <header class="topbar">
+      <strong>لوحة تحكم الأدمن</strong>
+      <button class="logout" type="button" data-logout>تسجيل الخروج</button>
+    </header>
+
+    <section class="dashboard">
+      <h2>أهلًا، Mohamed Naser</h2>
+      <p>من هنا يقدر الأدمن يشوف الموظفين ويعدّل مرتباتهم.</p>
+
+      <div class="stats" style="margin-bottom: 22px;">
+        <article class="card">
+          <span>إجمالي الموظفين</span>
+          <strong>24</strong>
+        </article>
+        <article class="card">
+          <span>أقسام الشركة</span>
+          <strong>5</strong>
+        </article>
+        <article class="card">
+          <span>طلبات إجازة جديدة</span>
+          <strong>3</strong>
+        </article>
+      </div>
+
+      <div class="employee-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الموظف</th>
+              <th>البريد الإلكتروني</th>
+              <th>الوظيفة</th>
+              <th>المرتب الشهري</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="employee-name">Abdalla</td>
+              <td class="employee-email">abdallaos@gmail.com</td>
+              <td>موظف</td>
+              <td>
+                <form class="salary-editor" id="salaryForm">
+                  <input id="salaryInput" type="number" min="0" step="100" value="8000" aria-label="مرتب Abdalla الجديد">
+                  <button type="submit">حفظ المرتب</button>
+                </form>
+              </td>
+            </tr>
+            <tr>
+              <td class="employee-name">Mohamed Naser</td>
+              <td>Admin</td>
+              <td>مدير النظام</td>
+              <td><strong>EGP 25,000</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="message success" id="salaryMessage"></p>
+      <button class="reset-demo" id="resetDemo" type="button">إعادة مرتب Abdalla إلى 8,000</button>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_SALARY = 8000;
+    const SALARY_KEY = "lesson01AbdallaSalary";
+
+    const loginPage = document.querySelector("#loginPage");
+    const employeePage = document.querySelector("#employeePage");
+    const adminPage = document.querySelector("#adminPage");
+    const loginForm = document.querySelector("#loginForm");
+    const errorMessage = document.querySelector("#errorMessage");
+    const employeeSalary = document.querySelector("#employeeSalary");
+    const salaryForm = document.querySelector("#salaryForm");
+    const salaryInput = document.querySelector("#salaryInput");
+    const salaryMessage = document.querySelector("#salaryMessage");
+    const resetDemo = document.querySelector("#resetDemo");
+
+    let memorySalary = DEFAULT_SALARY;
+
+    function readSalary() {
+      try {
+        const saved = Number(localStorage.getItem(SALARY_KEY));
+        return Number.isFinite(saved) && saved > 0 ? saved : memorySalary;
+      } catch (error) {
+        return memorySalary;
+      }
+    }
+
+    function saveSalary(value) {
+      memorySalary = value;
+      try {
+        localStorage.setItem(SALARY_KEY, String(value));
+      } catch (error) {
+        // The in-memory value still keeps the demo working in this tab.
+      }
+    }
+
+    function formatSalary(value) {
+      return "EGP " + Number(value).toLocaleString("en-US");
+    }
+
+    function refreshSalary() {
+      const salary = readSalary();
+      employeeSalary.textContent = formatSalary(salary);
+      salaryInput.value = salary;
+    }
+
+    function showPage(pageName) {
+      loginPage.style.display = pageName === "login" ? "grid" : "none";
+      employeePage.classList.toggle("show", pageName === "employee");
+      adminPage.classList.toggle("show", pageName === "admin");
+
+      if (pageName === "employee") document.title = "حساب الموظف | Abdalla";
+      else if (pageName === "admin") document.title = "لوحة تحكم الأدمن | Mohamed Naser";
+      else document.title = "تسجيل الدخول | نظام الشركة";
+
+      refreshSalary();
+    }
+
+    function pageFromHash() {
+      const hash = window.location.hash.toLowerCase();
+      if (hash.includes("admin")) return "admin";
+      if (hash.includes("employee")) return "employee";
+      return "login";
+    }
+
+    loginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const username = document.querySelector("#username").value.trim().toLowerCase();
+      const password = document.querySelector("#password").value.trim();
+
+      if (username === "abdallaos@gmail.com" && password === "000112") {
+        errorMessage.classList.remove("show");
+        window.location.hash = "employee";
+        showPage("employee");
+        return;
+      }
+
+      if (username === "mohamed naser" && password === "Mo321123") {
+        errorMessage.classList.remove("show");
+        window.location.hash = "admin";
+        showPage("admin");
+        return;
+      }
+
+      errorMessage.classList.add("show");
+    });
+
+    salaryForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const newSalary = Number(salaryInput.value);
+      if (!Number.isFinite(newSalary) || newSalary < 0) return;
+
+      saveSalary(newSalary);
+      refreshSalary();
+      salaryMessage.textContent = "تم تحديث مرتب Abdalla إلى " + formatSalary(newSalary) + ". سجّل خروج وادخل بحساب Abdalla عشان تشوف المرتب الجديد.";
+      salaryMessage.classList.add("show");
+    });
+
+    resetDemo.addEventListener("click", () => {
+      saveSalary(DEFAULT_SALARY);
+      refreshSalary();
+      salaryMessage.textContent = "تمت إعادة مرتب Abdalla إلى " + formatSalary(DEFAULT_SALARY) + ".";
+      salaryMessage.classList.add("show");
+    });
+
+    document.querySelectorAll("[data-logout]").forEach((button) => {
+      button.addEventListener("click", () => {
+        window.location.hash = "";
+        showPage("login");
+      });
+    });
+
+    window.addEventListener("hashchange", () => showPage(pageFromHash()));
+    showPage(pageFromHash());
+  </script>
+</body>
+</html>
