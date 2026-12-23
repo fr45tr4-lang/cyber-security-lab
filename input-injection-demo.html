@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>بحث الموظفين | نظام الشركة</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Tahoma, sans-serif;
+      background: #eef2f7;
+      color: #172033;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px clamp(20px, 5vw, 64px);
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: #2563eb;
+      font-size: 17px;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+    }
+
+    .mode-switch button {
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 16px;
+      background: transparent;
+      color: #cbd5e1;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-switch button.active-vulnerable {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .mode-switch button.active-secure {
+      background: #059669;
+      color: #fff;
+    }
+
+    .container {
+      width: min(1120px, calc(100% - 40px));
+      margin: 38px auto 56px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(32px, 5vw, 48px);
+    }
+
+    .hero p {
+      margin: 0;
+      color: #64748b;
+      font-size: 18px;
+      line-height: 1.8;
+    }
+
+    .db-status {
+      flex: 0 0 auto;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .db-status.danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, .65fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      padding: 26px;
+      background: #fff;
+      border: 1px solid #dbe3ee;
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(23,32,51,.08);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .card .hint {
+      margin: 0 0 20px;
+      color: #64748b;
+      line-height: 1.8;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      min-width: 0;
+      flex: 1;
+      padding: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      font: inherit;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37,99,235,.14);
+    }
+
+    .primary,
+    .reset {
+      border: 0;
+      border-radius: 11px;
+      padding: 14px 22px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .primary:hover { background: #1d4ed8; }
+
+    .reset {
+      margin-top: 18px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .query-box {
+      margin-top: 20px;
+      padding: 17px;
+      border-radius: 13px;
+      background: #0f172a;
+      color: #dbeafe;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+    }
+
+    .query-box small {
+      display: block;
+      margin-bottom: 8px;
+      color: #93c5fd;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    .query-box code {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 15px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 13px;
+      line-height: 1.8;
+    }
+
+    .result.show { display: block; }
+    .result.success { background: #ecfdf5; color: #065f46; }
+    .result.warning { background: #fffbeb; color: #92400e; }
+    .result.danger { background: #fef2f2; color: #991b1b; }
+
+    .table-wrap {
+      margin-top: 22px;
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 15px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: right;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #475569;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+    .ltr { direction: ltr; unicode-bidi: embed; }
+
+    .empty-db {
+      display: none;
+      margin-top: 22px;
+      padding: 34px 20px;
+      border: 2px dashed #fca5a5;
+      border-radius: 16px;
+      background: #fff7f7;
+      color: #991b1b;
+      text-align: center;
+    }
+
+    .empty-db.show { display: block; }
+    .empty-db strong { display: block; margin-bottom: 8px; font-size: 25px; }
+
+    .payloads {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .payload {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #dbe3ee;
+      border-radius: 11px;
+      background: #f8fafc;
+      color: #172033;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 14px;
+      text-align: left;
+      direction: ltr;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+
+    .payload:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .fix-list {
+      margin: 16px 0 0;
+      padding-right: 22px;
+      line-height: 2;
+      color: #334155;
+    }
+
+    .crash-screen {
+      display: none;
+      min-height: 100vh;
+      place-items: center;
+      padding: 24px;
+      background: #09090b;
+      color: #fff;
+      text-align: center;
+    }
+
+    .crash-screen.show { display: grid; }
+
+    .crash-box {
+      width: min(680px, 100%);
+      padding: 42px 30px;
+      border: 1px solid #7f1d1d;
+      border-radius: 22px;
+      background: #18181b;
+      box-shadow: 0 0 70px rgba(220,38,38,.28);
+    }
+
+    .crash-box .code {
+      color: #f87171;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 18px;
+      direction: ltr;
+    }
+
+    .crash-box h2 {
+      margin: 14px 0 10px;
+      font-size: clamp(34px, 6vw, 56px);
+    }
+
+    .crash-box p {
+      color: #d4d4d8;
+      font-size: 18px;
+      line-height: 1.9;
+    }
+
+    .crash-box button {
+      margin-top: 18px;
+      border: 0;
+      border-radius: 11px;
+      padding: 14px 24px;
+      background: #dc2626;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 860px) {
+      .hero { align-items: flex-start; flex-direction: column; }
+      .grid { grid-template-columns: 1fr; }
+      .search-row { flex-direction: column; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">CO</span>
+        <span>نظام إدارة الشركة</span>
+      </div>
+
+      <div class="mode-switch" aria-label="وضع الحماية">
+        <button id="vulnerableMode" class="active-vulnerable" type="button">Vulnerable</button>
+        <button id="secureMode" type="button">Secure</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div>
+          <h1>بحث الموظفين</h1>
+          <p>اكتب اسم الموظف في خانة البحث، والنظام هيبحث عنه في قاعدة البيانات.</p>
+        </div>
+        <div class="db-status" id="dbStatus">قاعدة البيانات تعمل</div>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h2>ابحث عن موظف</h2>
+          <p class="hint" id="modeHint">الوضع الحالي ضعيف: النص اللي هتكتبه بيتلزق جوه جملة SQL نفسها.</p>
+
+          <form id="searchForm">
+            <label for="searchInput">اسم الموظف</label>
+            <div class="search-row">
+              <input id="searchInput" type="text" autocomplete="off" placeholder="Abdalla">
+              <button class="primary" type="submit">بحث وتنفيذ</button>
+            </div>
+          </form>
+
+          <div class="query-box">
+            <small id="queryTitle">SQL QUERY SENT TO DATABASE</small>
+            <code id="queryPreview">SELECT * FROM employees WHERE name = '';</code>
+          </div>
+
+          <div class="result" id="resultBox"></div>
+
+          <div class="table-wrap" id="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>الاسم</th>
+                  <th>البريد الإلكتروني</th>
+                  <th>الوظيفة</th>
+                  <th>المرتب</th>
+                </tr>
+              </thead>
+              <tbody id="employeeRows"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-db" id="emptyDb">
+            <strong>جدول الموظفين مش موجود</strong>
+            <span>البيانات اختفت من قاعدة البيانات الوهمية.</span>
+          </div>
+
+          <button class="reset" id="resetButton" type="button">إعادة قاعدة البيانات والتجربة</button>
+        </section>
+
+        <aside class="card">
+          <h2>جرّب تدخل إيه؟</h2>
+          <p class="hint">دوس على أي مثال عشان يتحط في خانة البحث، وبعدين دوس «بحث وتنفيذ».</p>
+
+          <div class="payloads">
+            <button class="payload" type="button" data-payload="Abdalla">Abdalla</button>
+            <button class="payload" type="button" data-payload="' OR '1'='1">' OR '1'='1</button>
+            <button class="payload" type="button" data-payload="'; DELETE FROM employees; --">'; DELETE FROM employees; --</button>
+            <button class="payload" type="button" data-payload="'; DROP TABLE employees; --">'; DROP TABLE employees; --</button>
+            <button class="payload" type="button" data-payload="<script>alert('Hacked')</script>">&lt;script&gt;alert('Hacked')&lt;/script&gt;</button>
+          </div>
+
+          <h2 style="margin-top: 28px;">المطور يقفلها إزاي؟</h2>
+          <ul class="fix-list">
+            <li>يستخدم <strong>Parameterized Queries</strong> بدل لزق كلام المستخدم في SQL.</li>
+            <li>يتحقق من نوع البيانات وطولها قبل ما توصل لقاعدة البيانات.</li>
+            <li>يدي حساب قاعدة البيانات أقل صلاحيات ممكنة، فما يقدرش يعمل DROP.</li>
+            <li>يعرض كلام المستخدم كنص آمن، مش كـHTML أو JavaScript يتنفذ.</li>
+          </ul>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <section class="crash-screen" id="crashScreen" aria-live="assertive">
+    <div class="crash-box">
+      <div class="code">500 INTERNAL SERVER ERROR</div>
+      <h2>الصفحة وقعت</h2>
+      <p id="crashText">قاعدة البيانات وقعت، والسيرفر مش قادر يعرض بيانات الموظفين.</p>
+      <button id="crashReset" type="button">إعادة تشغيل التجربة</button>
+    </div>
+  </section>
+
+  <script>
+    const initialEmployees = [
+      { id: 1, name: "Abdalla", email: "abdallaos@gmail.com", job: "موظف", salary: 8000 },
+      { id: 2, name: "Mohamed Naser", email: "mohamed.naser@company.test", job: "مدير النظام", salary: 25000 },
+      { id: 3, name: "Sara Ahmed", email: "sara.ahmed@company.test", job: "محاسبة", salary: 12000 },
+      { id: 4, name: "Omar Khaled", email: "omar.khaled@company.test", job: "مبيعات", salary: 10000 }
+    ];
+
+    let employees = structuredClone(initialEmployees);
+    let tableExists = true;
+    let secureMode = false;
+
+    const app = document.querySelector("#app");
+    const crashScreen = document.querySelector("#crashScreen");
+    const crashText = document.querySelector("#crashText");
+    const searchForm = document.querySelector("#searchForm");
+    const searchInput = document.querySelector("#searchInput");
+    const queryPreview = document.querySelector("#queryPreview");
+    const queryTitle = document.querySelector("#queryTitle");
+    const resultBox = document.querySelector("#resultBox");
+    const employeeRows = document.querySelector("#employeeRows");
+    const tableWrap = document.querySelector("#tableWrap");
+    const emptyDb = document.querySelector("#emptyDb");
+    const dbStatus = document.querySelector("#dbStatus");
+    const modeHint = document.querySelector("#modeHint");
+    const vulnerableMode = document.querySelector("#vulnerableMode");
+    const secureModeButton = document.querySelector("#secureMode");
+
+    function formatSalary(value) {
+      return "EGP " + Number(value).toLocaleString("en-US");
+    }
+
+    function renderEmployees(rows = employees) {
+      employeeRows.innerHTML = "";
+
+      rows.forEach((employee) => {
+        const row = document.createElement("tr");
+        [employee.id, employee.name, employee.email, employee.job, formatSalary(employee.salary)].forEach((value, index) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          if (index === 2 || index === 4) cell.className = "ltr";
+          row.appendChild(cell);
+        });
+        employeeRows.appendChild(row);
+      });
+
+      tableWrap.style.display = tableExists ? "block" : "none";
+      emptyDb.classList.toggle("show", !tableExists);
+    }
+
+    function updateQueryPreview() {
+      const value = searchInput.value;
+
+      if (secureMode) {
+        queryTitle.textContent = "PARAMETERIZED QUERY + SEPARATE VALUE";
+        queryPreview.textContent =
+          "SELECT * FROM employees WHERE name = ?;\n" +
+          "value = " + JSON.stringify(value);
+      } else {
+        queryTitle.textContent = "SQL QUERY SENT TO DATABASE";
+        queryPreview.textContent =
+          "SELECT * FROM employees WHERE name = '" + value + "';";
+      }
+    }
+
+    function showResult(message, type = "success") {
+      resultBox.textContent = message;
+      resultBox.className = "result show " + type;
+    }
+
+    function crashPage(message) {
+      crashText.textContent = message;
+      app.style.display = "none";
+      crashScreen.classList.add("show");
+      document.title = "500 Internal Server Error";
+    }
+
+    function resetDemo() {
+      employees = structuredClone(initialEmployees);
+      tableExists = true;
+      searchInput.value = "";
+      resultBox.className = "result";
+      resultBox.textContent = "";
+      dbStatus.textContent = "قاعدة البيانات تعمل";
+      dbStatus.classList.remove("danger");
+      app.style.display = "block";
+      crashScreen.classList.remove("show");
+      document.title = "بحث الموظفين | نظام الشركة";
+      renderEmployees();
+      updateQueryPreview();
+    }
+
+    function setMode(secure) {
+      secureMode = secure;
+      vulnerableMode.className = secure ? "" : "active-vulnerable";
+      secureModeButton.className = secure ? "active-secure" : "";
+      modeHint.textContent = secure
+        ? "الوضع الآمن: كلام المستخدم بيتبعت كقيمة منفصلة، فمش بيتحول لأوامر SQL أو كود يتنفذ."
+        : "الوضع الحالي ضعيف: النص اللي هتكتبه بيتلزق جوه جملة SQL نفسها.";
+      updateQueryPreview();
+    }
+
+    function runVulnerableSearch(value) {
+      const normalized = value.trim().toLowerCase();
+
+      if (!tableExists) {
+        crashPage("جدول employees اتمسح قبل كده، والسيرفر مش قادر يبحث في قاعدة البيانات.");
+        return;
+      }
+
+      if (normalized.includes("drop table")) {
+        tableExists = false;
+        employees = [];
+        dbStatus.textContent = "جدول employees اتمسح";
+        dbStatus.classList.add("danger");
+        renderEmployees([]);
+        showResult("الكود الخبيث اتنفذ: جدول employees اتمسح من قاعدة البيانات الوهمية.", "danger");
+        setTimeout(() => {
+          crashPage("أمر DROP TABLE اتنفذ، جدول الموظفين اختفى، والصفحة وقعت لأنها مش لاقية البيانات.");
+        }, 900);
+        return;
+      }
+
+      if (normalized.includes("delete from")) {
+        employees = [];
+        dbStatus.textContent = "بيانات الموظفين اتمسحت";
+        dbStatus.classList.add("danger");
+        renderEmployees([]);
+        showResult("الكود الخبيث اتنفذ: كل صفوف الموظفين اتمسحت من الجدول.", "danger");
+        return;
+      }
+
+      if (normalized.includes("<script") || normalized.includes("onerror=") || normalized.includes("alert(")) {
+        showResult("الكود اتعامل معاه كـHTML/JavaScript بدل ما يتعامل معاه كنص عادي.", "danger");
+        setTimeout(() => {
+          crashPage("كود JavaScript الخبيث اتنفذ في الصفحة وغيّر محتواها. دي فكرة XSS: مدخل المستخدم اتعرض ككود بدل نص.");
+        }, 700);
+        return;
+      }
+
+      if (normalized.includes("' or '1'='1") || normalized.includes('" or "1"="1') || normalized.includes("or 1=1")) {
+        renderEmployees(employees);
+        showResult("الشرط بقى دايمًا صح، فالبحث رجّع كل الموظفين بدل موظف واحد.", "warning");
+        return;
+      }
+
+      const matches = employees.filter((employee) =>
+        employee.name.toLowerCase().includes(normalized)
+      );
+      renderEmployees(matches);
+      showResult(
+        matches.length
+          ? "البحث العادي اشتغل ورجع " + matches.length + " نتيجة."
+          : "مفيش موظف بالاسم ده.",
+        matches.length ? "success" : "warning"
+      );
+    }
+
+    function runSecureSearch(value) {
+      if (!tableExists) {
+        showResult("الجدول كان اتمسح في تجربة سابقة. اعمل إعادة للتجربة الأول.", "warning");
+        return;
+      }
+
+      const matches = employees.filter((employee) =>
+        employee.name.toLowerCase() === value.trim().toLowerCase()
+      );
+      renderEmployees(matches);
+      showResult(
+        matches.length
+          ? "البحث الآمن رجّع الموظف المطلوب بس."
+          : "المدخل اتعامل معاه كنص عادي، فمفيش أمر اتنفذ ومفيش بيانات اتأثرت.",
+        "success"
+      );
+    }
+
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      updateQueryPreview();
+
+      if (secureMode) runSecureSearch(searchInput.value);
+      else runVulnerableSearch(searchInput.value);
+    });
+
+    searchInput.addEventListener("input", updateQueryPreview);
+
+    document.querySelectorAll("[data-payload]").forEach((button) => {
+      button.addEventListener("click", () => {
+        searchInput.value = button.dataset.payload;
+        updateQueryPreview();
+        searchInput.focus();
+      });
+    });
+
+    vulnerableMode.addEventListener("click", () => setMode(false));
+    secureModeButton.addEventListener("click", () => setMode(true));
+    document.querySelector("#resetButton").addEventListener("click", resetDemo);
+    document.querySelector("#crashReset").addEventListener("click", resetDemo);
+
+    renderEmployees();
+    updateQueryPreview();
+  </script>
+</body>
+</html>
