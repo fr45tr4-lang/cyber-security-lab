@@ -163,6 +163,10 @@
       gap: 18px;
     }
 
+    .employee-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
     .card {
       padding: 26px;
       background: #ffffff;
@@ -191,6 +195,58 @@
       color: #1d4ed8;
       direction: ltr;
       unicode-bidi: embed;
+    }
+
+    .discount-card {
+      border-color: #fbbf24;
+      background: #fffbeb;
+    }
+
+    .discount-card strong {
+      color: #b45309;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    .settings-card {
+      margin-bottom: 22px;
+    }
+
+    .settings-card h3 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .settings-card p {
+      margin: 0 0 18px;
+      color: #64748b;
+      line-height: 1.8;
+    }
+
+    .discount-editor {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 520px;
+    }
+
+    .discount-editor input {
+      margin: 0;
+    }
+
+    .discount-editor button {
+      width: auto;
+      padding: 14px 22px;
+      background: #d97706;
+      white-space: nowrap;
+    }
+
+    .discount-editor button:hover { background: #b45309; }
+
+    .percent-sign {
+      font-size: 24px;
+      font-weight: 700;
+      color: #b45309;
     }
 
     .employee-table-wrap {
@@ -260,7 +316,10 @@
     @media (max-width: 760px) {
       .login-card { padding: 30px 22px; }
       .profile-grid,
+      .employee-grid,
       .stats { grid-template-columns: 1fr; }
+      .discount-editor { align-items: stretch; flex-direction: column; }
+      .discount-editor button { width: 100%; }
       .topbar { align-items: flex-start; }
     }
   </style>
@@ -299,9 +358,9 @@
 
     <section class="dashboard">
       <h2>أهلًا، Abdalla</h2>
-      <p>دي بيانات حسابك داخل الشركة. تقدر تشوف مرتبك، لكن ما تقدرش تعدّله من حساب الموظف.</p>
+      <p>دي بيانات حسابك داخل الشركة. تقدر تشوف مرتبك ونسبة خصم العملاء، لكن ما تقدرش تعدّلهم من حساب الموظف.</p>
 
-      <div class="profile-grid">
+      <div class="profile-grid employee-grid">
         <article class="card">
           <span>الاسم</span>
           <strong>Abdalla</strong>
@@ -313,6 +372,10 @@
         <article class="card salary-card">
           <span>المرتب الشهري</span>
           <strong id="employeeSalary">EGP 8,000</strong>
+        </article>
+        <article class="card discount-card">
+          <span>نسبة خصم العملاء</span>
+          <strong id="employeeDiscount">10%</strong>
         </article>
       </div>
     </section>
@@ -326,7 +389,7 @@
 
     <section class="dashboard">
       <h2>أهلًا، Mohamed Naser</h2>
-      <p>من هنا يقدر الأدمن يشوف الموظفين ويعدّل مرتباتهم.</p>
+      <p>من هنا يقدر الأدمن يشوف الموظفين ويعدّل مرتباتهم ونسبة خصم العملاء.</p>
 
       <div class="stats" style="margin-bottom: 22px;">
         <article class="card">
@@ -337,11 +400,23 @@
           <span>أقسام الشركة</span>
           <strong>5</strong>
         </article>
-        <article class="card">
-          <span>طلبات إجازة جديدة</span>
-          <strong>3</strong>
+        <article class="card discount-card">
+          <span>نسبة خصم العملاء الحالية</span>
+          <strong id="adminDiscount">10%</strong>
         </article>
       </div>
+
+      <section class="card settings-card" aria-labelledby="discountTitle">
+        <h3 id="discountTitle">إعدادات الخصم</h3>
+        <p>الأدمن يقدر يغيّر نسبة الخصم اللي الشركة بتقدمها للعملاء.</p>
+        <form class="discount-editor" id="discountForm">
+          <label for="discountInput" style="margin: 0;">نسبة الخصم</label>
+          <input id="discountInput" type="number" min="0" max="100" step="1" value="10" aria-label="نسبة خصم العملاء">
+          <span class="percent-sign">%</span>
+          <button type="submit">حفظ نسبة الخصم</button>
+        </form>
+        <p class="message success" id="discountMessage"></p>
+      </section>
 
       <div class="employee-table-wrap">
         <table>
@@ -376,13 +451,15 @@
       </div>
 
       <p class="message success" id="salaryMessage"></p>
-      <button class="reset-demo" id="resetDemo" type="button">إعادة مرتب Abdalla إلى 8,000</button>
+      <button class="reset-demo" id="resetDemo" type="button">إعادة المرتب إلى 8,000 والخصم إلى 10%</button>
     </section>
   </main>
 
   <script>
     const DEFAULT_SALARY = 8000;
+    const DEFAULT_DISCOUNT = 10;
     const SALARY_KEY = "lesson01AbdallaSalary";
+    const DISCOUNT_KEY = "lesson01DiscountPercent";
 
     const loginPage = document.querySelector("#loginPage");
     const employeePage = document.querySelector("#employeePage");
@@ -393,9 +470,15 @@
     const salaryForm = document.querySelector("#salaryForm");
     const salaryInput = document.querySelector("#salaryInput");
     const salaryMessage = document.querySelector("#salaryMessage");
+    const employeeDiscount = document.querySelector("#employeeDiscount");
+    const adminDiscount = document.querySelector("#adminDiscount");
+    const discountForm = document.querySelector("#discountForm");
+    const discountInput = document.querySelector("#discountInput");
+    const discountMessage = document.querySelector("#discountMessage");
     const resetDemo = document.querySelector("#resetDemo");
 
     let memorySalary = DEFAULT_SALARY;
+    let memoryDiscount = DEFAULT_DISCOUNT;
 
     function readSalary() {
       try {
@@ -415,6 +498,24 @@
       }
     }
 
+    function readDiscount() {
+      try {
+        const saved = Number(localStorage.getItem(DISCOUNT_KEY));
+        return Number.isFinite(saved) && saved >= 0 && saved <= 100 ? saved : memoryDiscount;
+      } catch (error) {
+        return memoryDiscount;
+      }
+    }
+
+    function saveDiscount(value) {
+      memoryDiscount = value;
+      try {
+        localStorage.setItem(DISCOUNT_KEY, String(value));
+      } catch (error) {
+        // The in-memory value still keeps the demo working in this tab.
+      }
+    }
+
     function formatSalary(value) {
       return "EGP " + Number(value).toLocaleString("en-US");
     }
@@ -423,6 +524,18 @@
       const salary = readSalary();
       employeeSalary.textContent = formatSalary(salary);
       salaryInput.value = salary;
+    }
+
+    function refreshDiscount() {
+      const discount = readDiscount();
+      employeeDiscount.textContent = discount + "%";
+      adminDiscount.textContent = discount + "%";
+      discountInput.value = discount;
+    }
+
+    function refreshDemoValues() {
+      refreshSalary();
+      refreshDiscount();
     }
 
     function showPage(pageName) {
@@ -434,7 +547,7 @@
       else if (pageName === "admin") document.title = "لوحة تحكم الأدمن | Mohamed Naser";
       else document.title = "تسجيل الدخول | نظام الشركة";
 
-      refreshSalary();
+      refreshDemoValues();
     }
 
     function pageFromHash() {
@@ -479,11 +592,25 @@
       salaryMessage.classList.add("show");
     });
 
+    discountForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const newDiscount = Number(discountInput.value);
+      if (!Number.isFinite(newDiscount) || newDiscount < 0 || newDiscount > 100) return;
+
+      saveDiscount(newDiscount);
+      refreshDiscount();
+      discountMessage.textContent = "تم تحديث نسبة خصم العملاء إلى " + newDiscount + "%. سجّل خروج وادخل بحساب Abdalla عشان تشوف النسبة الجديدة.";
+      discountMessage.classList.add("show");
+    });
+
     resetDemo.addEventListener("click", () => {
       saveSalary(DEFAULT_SALARY);
-      refreshSalary();
-      salaryMessage.textContent = "تمت إعادة مرتب Abdalla إلى " + formatSalary(DEFAULT_SALARY) + ".";
+      saveDiscount(DEFAULT_DISCOUNT);
+      refreshDemoValues();
+      salaryMessage.textContent = "تمت إعادة مرتب Abdalla إلى " + formatSalary(DEFAULT_SALARY) + " ونسبة الخصم إلى " + DEFAULT_DISCOUNT + "%.";
       salaryMessage.classList.add("show");
+      discountMessage.classList.remove("show");
     });
 
     document.querySelectorAll("[data-logout]").forEach((button) => {
