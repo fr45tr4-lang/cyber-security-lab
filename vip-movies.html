@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>أفلام VIP | سينما بلس</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #3b2f05, #090b12 52%);
+      color: #f8fafc;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px clamp(20px, 5vw, 64px);
+      border-bottom: 1px solid rgba(250,204,21,.25);
+    }
+
+    .logo { font-size: 28px; font-weight: 900; }
+    .logo span { color: #facc15; }
+
+    .vip-badge {
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: #facc15;
+      color: #271a00;
+      font-weight: 900;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 40px));
+      margin: 48px auto 64px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(42px, 7vw, 72px);
+    }
+
+    h1 span { color: #facc15; }
+
+    .intro {
+      max-width: 760px;
+      margin: 0 0 34px;
+      color: #d6d3d1;
+      font-size: 20px;
+      line-height: 1.9;
+    }
+
+    .movies {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .movie {
+      overflow: hidden;
+      border: 1px solid rgba(250,204,21,.35);
+      border-radius: 20px;
+      background: #111827;
+      box-shadow: 0 22px 50px rgba(0,0,0,.35);
+    }
+
+    .poster {
+      min-height: 280px;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      text-align: center;
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .poster.one { background: linear-gradient(145deg, #7c2d12, #f59e0b); }
+    .poster.two { background: linear-gradient(145deg, #312e81, #9333ea); }
+    .poster.three { background: linear-gradient(145deg, #831843, #e11d48); }
+
+    .movie-info { padding: 20px; }
+    .movie-info h2 { margin: 0 0 8px; }
+    .movie-info p { margin: 0; color: #a8b3c7; line-height: 1.8; }
+
+    .back {
+      display: inline-block;
+      margin-top: 34px;
+      padding: 14px 22px;
+      border-radius: 12px;
+      background: #facc15;
+      color: #271a00;
+      font-weight: 900;
+      text-decoration: none;
+    }
+
+    @media (max-width: 850px) {
+      .movies { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">سينما <span>بلس</span></div>
+    <span class="vip-badge">VIP</span>
+  </header>
+
+  <main>
+    <h1>مكتبة أفلام <span>VIP</span></h1>
+    <p class="intro">أهلًا بيك في المكتبة الحصرية. الأفلام دي المفروض ما تظهرش غير للمشتركين.</p>
+
+    <section class="movies" aria-label="أفلام VIP">
+      <article class="movie">
+        <div class="poster one">الكنز<br>المفقود</div>
+        <div class="movie-info"><h2>الكنز المفقود</h2><p>مغامرات حصرية قبل العرض العام.</p></div>
+      </article>
+      <article class="movie">
+        <div class="poster two">حرب<br>النجوم الصغيرة</div>
+        <div class="movie-info"><h2>حرب النجوم الصغيرة</h2><p>خيال علمي بجودة VIP.</p></div>
+      </article>
+      <article class="movie">
+        <div class="poster three">قلب<br>من ذهب</div>
+        <div class="movie-info"><h2>قلب من ذهب</h2><p>دراما حصرية للمشتركين.</p></div>
+      </article>
+    </section>
+
+    <a class="back" href="vip-movies-demo.html">رجوع لصفحة الأفلام</a>
+  </main>
+</body>
+</html>
